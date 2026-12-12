@@ -1,0 +1,78 @@
+# ─── SECRETS — NEVER COMMIT ───────────────────────────────────────────────────
+.env
+
+# ─── Java / Maven ─────────────────────────────────────────────────────────────
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+
+# ─── IDE ──────────────────────────────────────────────────────────────────────
+.idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+*.launch
+.vscode/
+
+# ─── Node / React ─────────────────────────────────────────────────────────────
+node_modules/
+frontend/build/
+frontend/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ─── Docker volumes / data ────────────────────────────────────────────────────
+docker-volumes/
+pgdata/
+data/
+*.db
+*.mv.db
+
+# ─── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ─── Uploads (local file storage — not code) ──────────────────────────────────
+uploads/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+target/
+*.class
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+
+# Local databases
+*.mv.db
+*.trace.db
+*.lock.db
+
+# Personal documents and embeddings
+backend/data/
+*.pdf
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# IDE files
+.idea/
+.vscode/

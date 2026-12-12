@@ -1,0 +1,4 @@
+# Production profile configuration.
+# Explicitly disables password-reset OTP console logging in production.
+password-reset:
+  log-code-to-console: false

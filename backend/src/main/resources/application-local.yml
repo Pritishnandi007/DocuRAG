@@ -1,0 +1,4 @@
+# Local development profile only (activated by start-backend.bat via SPRING_PROFILES_ACTIVE=local).
+# Enables console OTP output when no email delivery provider is configured locally.
+password-reset:
+  log-code-to-console: true

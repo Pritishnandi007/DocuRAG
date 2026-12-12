@@ -1,0 +1,80 @@
+services:
+  # ----------------------------------------------------------------------------
+  # PostgreSQL Database
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: ragchat-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ragchat}
+      POSTGRES_USER: ${POSTGRES_USER:-ragchat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ragchatpassword123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ragchat} -d ${POSTGRES_DB:-ragchat}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - ragchat-network
+
+  # ----------------------------------------------------------------------------
+  # Spring Boot Backend API
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ragchat-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - PASSWORD_RESET_LOG_CODE_TO_CONSOLE=false
+      - APP_EMBEDDING_STORE_PATH=/app/data/embeddings.json
+      - DB_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ragchat}
+      - DB_USER=${POSTGRES_USER:-ragchat}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-ragchatpassword123}
+      - DB_DRIVER=org.postgresql.Driver
+      - JWT_SECRET=${JWT_SECRET}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost,http://localhost:3000}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ragdata:/app/data
+    networks:
+      - ragchat-network
+
+  # ----------------------------------------------------------------------------
+  # React Frontend (Nginx)
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ragchat-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    networks:
+      - ragchat-network
+
+volumes:
+  pgdata:
+    driver: local
+  ragdata:
+    driver: local
+
+networks:
+  ragchat-network:
+    driver: bridge

@@ -1,0 +1,87 @@
+spring:
+  application:
+    name: rag-chatbot
+
+  # ── Database ──────────────────────────────────────────────────────────────
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/ragchatdb;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  # ── JPA / Hibernate ──────────────────────────────────────────────────────
+  jpa:
+    hibernate:
+      ddl-auto: update   # 'update' creates tables on startup; use 'validate' in prod
+    show-sql: false       # Set true temporarily if debugging SQL queries
+    open-in-view: false
+
+  # ── File Upload ───────────────────────────────────────────────────────────
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: ${MAX_FILE_SIZE_MB:10}MB
+      max-request-size: ${MAX_FILE_SIZE_MB:10}MB
+
+# ── Server ──────────────────────────────────────────────────────────────────
+server:
+  port: 8080
+  error:
+    include-message: always   # Return error messages in JSON responses
+
+# ── JWT Configuration ────────────────────────────────────────────────────────
+# Secret is read from env var — never hardcoded (security requirement)
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}   # Default: 24 hours
+
+# ── Google Gemini ─────────────────────────────────────────────────────────────
+gemini:
+  api-key: ${GEMINI_API_KEY}
+  # gemini-3.5-flash-lite model
+  model-name: gemini-3.5-flash-lite
+  max-output-tokens: 2048
+  temperature: 0.3   # Lower = more factual, less creative — good for RAG Q&A
+  timeout-seconds: 90   # Per-request timeout for Java 21 HttpClient (overrides LangChain4j's 10s OkHttp default)
+
+# ── CORS ─────────────────────────────────────────────────────────────────────
+cors:
+  allowed-origin: ${CORS_ORIGIN:http://localhost:3000}
+
+# ── Rate Limiting (chat endpoint) ────────────────────────────────────────────
+rate-limit:
+  chat-per-minute: ${CHAT_RATE_LIMIT_PER_MINUTE:10}
+
+# ── Password Recovery ────────────────────────────────────────────────────────
+# Safe default: false. Never log OTPs in production.
+# For local development without an email provider, activate the 'local' profile
+# (application-local.yml) via SPRING_PROFILES_ACTIVE=local.
+password-reset:
+  log-code-to-console: false
+
+# ── Embedding Store Persistence ───────────────────────────────────────────────
+# Vectors are serialized here after every successful ingest / deletion so they
+# survive backend restarts without requiring documents to be re-uploaded.
+app:
+  embedding-store-path: data/embeddings.json
+
+# ── Actuator ─────────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# ── Logging ──────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.project.ragchat: INFO
+    org.springframework.security: WARN
+    dev.langchain4j: INFO

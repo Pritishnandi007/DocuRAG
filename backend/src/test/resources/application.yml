@@ -1,0 +1,43 @@
+# Test-specific application config — overrides application.yml during tests
+# H2 in-memory DB is used so tests don't need a running PostgreSQL instance
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop   # Fresh schema for every test run
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+    show-sql: false
+    open-in-view: false
+
+# Dummy values for test context — these are NOT real secrets.
+# They exist only so @ConfigurationProperties and @Value bindings don't fail.
+jwt:
+  secret: dGVzdC1zZWNyZXQtZm9yLXVuaXQtdGVzdHMtb25seS1ub3QtcmVhbC0yNTZiaXQ=
+  expiration-ms: 3600000
+
+gemini:
+  api-key: test-api-key-not-used-in-unit-tests
+  model-name: gemini-3.5-flash-lite
+  max-output-tokens: 2048
+  temperature: 0.3
+  timeout-seconds: 30
+
+cors:
+  allowed-origin: http://localhost:3000
+
+rate-limit:
+  chat-per-minute: 100
+
+# Suppress dev-mode console code printing during automated tests
+password-reset:
+  log-code-to-console: false
+
+app:
+  embedding-store-path: target/test-embeddings.json

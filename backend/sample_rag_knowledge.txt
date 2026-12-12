@@ -1,0 +1,6 @@
+﻿Artificial Intelligence (AI) and Retrieval-Augmented Generation (RAG) Overview:
+Retrieval-Augmented Generation (RAG) is an architectural pattern that enhances the accuracy and reliability of generative AI models by fetching facts from an authoritative external knowledge base before generating a response.
+
+LangChain4j is a modern, lightweight Java framework designed to simplify the integration of Large Language Models (LLMs) into Java applications. It provides high-level abstractions for document parsers, token splitters, vector stores, and prompt templates.
+
+In this architecture, document ingestion splits raw documents into semantic text chunks of approximately 500 tokens with 50-token overlap to retain context across boundaries. Each chunk is then embedded using BGE-small-en, producing dense 384-dimensional floating-point vectors stored alongside metadata including userId and documentId.
