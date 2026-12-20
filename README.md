@@ -14,8 +14,7 @@ DocuRAG is a full-stack Retrieval-Augmented Generation (RAG) application that al
 
 ## System Architecture
 
-![DocuRAG System Architecture](docs/docurag-system-architecture.png)
-
+![DocuRAG System Architecture](docs/DocuRAG%20System%20Architecture%20Infrographic.png)
 ## Tech Stack
 
 - **Frontend:** React, Vite
